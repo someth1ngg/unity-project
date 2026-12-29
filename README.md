@@ -30,9 +30,7 @@
 3. 打开主场景：**`Assets/Pure Poly/Free Low Poly Nature Pack/Scenes/Demo_01.unity`**。
 4. 点击 Play，按 **`P`**（或 `Enter` / 点击「开始漫步」）开始体验。
 
-> **本机路径依赖说明**：`Packages/manifest.json` 中有一条本地包依赖
-> `"com.coplaydev.unity-mcp": "file:D:/unity/packages/com.coplaydev.unity-mcp"`。
-> 这是开发机用于 Unity MCP 的本地包；在其他电脑上如果报找不到该包，删除这一行即可，不影响 VR 体验本身。
+> **Unity MCP 依赖说明**：`Packages/manifest.json` 通过 OpenUPM 源（`https://package.openupm.com`，作用域 `com.coplaydev`）引入 `com.coplaydev.unity-mcp@10.4.0`，不含任何指向开发机本地磁盘的路径，在其他电脑上打开项目时会由 Unity Package Manager 自动解析。它是用于 AI 辅助开发的编辑器插件，不影响 VR 体验本身；如不需要，可在 `Packages/manifest.json` 中删除该依赖与 `scopedRegistries` 条目。
 
 ## 操作说明
 

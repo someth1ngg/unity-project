@@ -1,6 +1,15 @@
 {
+  "scopedRegistries": [
+    {
+      "name": "OpenUPM",
+      "url": "https://package.openupm.com",
+      "scopes": [
+        "com.coplaydev"
+      ]
+    }
+  ],
   "dependencies": {
-    "com.coplaydev.unity-mcp": "file:D:/unity/packages/com.coplaydev.unity-mcp",
+    "com.coplaydev.unity-mcp": "10.4.0",
     "com.unity.burst": "1.8.9",
     "com.unity.collab-proxy": "2.7.1",
     "com.unity.feature.development": "1.0.1",

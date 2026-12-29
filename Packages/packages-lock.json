@@ -1,9 +1,10 @@
 {
   "dependencies": {
     "com.coplaydev.unity-mcp": {
-      "version": "file:D:/unity/packages/com.coplaydev.unity-mcp",
+      "version": "10.4.0",
       "depth": 0,
-      "source": "local",
+      "source": "registry",
+      "url": "https://package.openupm.com",
       "dependencies": {
         "com.unity.modules.animation": "1.0.0",
         "com.unity.modules.imageconversion": "1.0.0",
