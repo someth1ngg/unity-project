@@ -47,7 +47,11 @@ public static class DemoEnhancementSetup
         System.Array.Sort(points, (a, b) => string.CompareOrdinal(a.pointId, b.pointId));
 
         AudioClip[] clips = LoadAudioClips();
-        AudioClip chime = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/VRTemplateAssets/Audio/Button_14_hover.wav");
+        AudioClip chime = LoadPackClip("Magic Spell_Simple Swoosh_6.wav");
+        if (chime == null) chime = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/VRTemplateAssets/Audio/Button_14_hover.wav");
+        AudioClip enterChime = LoadPackClip("Magic Spell_Short Reverse_1.wav");
+        AudioClip completionChime = LoadPackClip("Magic Spell_Coins_2.wav");
+        AudioClip stoneImpact = LoadPackClip("Heavy Object Impact 4.wav");
 
         // 清理上次生成的内容
         GameObject old = GameObject.Find(GeneratedRoot);
@@ -66,6 +70,8 @@ public static class DemoEnhancementSetup
         {
             HealingPoint hp = points[i];
             hp.debugLog = false;
+            hp.enterChime = enterChime;
+            hp.enterChimeVolume = 0.16f;
             AudioSource src = hp.source != null ? hp.source : hp.GetComponent<AudioSource>();
             if (src != null && src.clip == null && clips.Length > 0)
             {
@@ -80,6 +86,8 @@ public static class DemoEnhancementSetup
 
         // 2) 总控（进度、完成度、引导光点）
         HealingExperienceController controller = root.AddComponent<HealingExperienceController>();
+        controller.completionClip = completionChime;
+        controller.completionVolume = 0.22f;
 
         // 3) 载入现成植物预制体
         GameObject daffodil = LoadPrefab("PP_Daffodil_03.prefab");
@@ -160,7 +168,7 @@ public static class DemoEnhancementSetup
         }
 
         // 4) 湖面涟漪触发区
-        int ripples = SetupWaterRipple(root.transform, clips);
+        int ripples = SetupWaterRipple(root.transform, clips, stoneImpact);
 
         // 5) Build Settings
         EnsureBuildSettings();
@@ -187,6 +195,13 @@ public static class DemoEnhancementSetup
             if (c != null) list.Add(c);
         }
         return list.ToArray();
+    }
+
+    const string PackAudioDir = "Assets/Free Pack";
+
+    static AudioClip LoadPackClip(string fileName)
+    {
+        return AssetDatabase.LoadAssetAtPath<AudioClip>(PackAudioDir + "/" + fileName);
     }
 
     static GameObject LoadPrefab(string file)
@@ -274,7 +289,7 @@ public static class DemoEnhancementSetup
             go.transform.localScale *= targetHeight / b.size.y;
     }
 
-    static int SetupWaterRipple(Transform parent, AudioClip[] clips)
+    static int SetupWaterRipple(Transform parent, AudioClip[] clips, AudioClip impactClip)
     {
         GameObject forest = GameObject.Find("Free_Forest");
         if (forest == null) return 0;
@@ -296,7 +311,9 @@ public static class DemoEnhancementSetup
         box.isTrigger = true;
         box.size = new Vector3(Mathf.Max(1f, lake.size.x), 0.5f, Mathf.Max(1f, lake.size.z));
         WaterRippleTrigger trigger = zone.AddComponent<WaterRippleTrigger>();
-        if (clips.Length > 2) trigger.splashClip = clips[2];
+        if (clips.Length > 2) { trigger.splashClip = clips[2]; trigger.volume = 0.35f; }
+        trigger.impactClip = impactClip;
+        trigger.impactVolume = 0.25f;
         return 1;
     }
 

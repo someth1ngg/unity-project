@@ -62,3 +62,6 @@ crashlytics-build.properties
 # OS files
 .DS_Store
 Thumbs.db
+
+# 音频素材已全部转为 OGG Vorbis 并提交到仓库；
+# 原始大体积 WAV 不入库，可在本地另行备份。

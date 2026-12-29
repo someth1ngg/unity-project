@@ -20,11 +20,19 @@ namespace PCVRController
         [Header("握持位置")]
         public Vector3 holdLocalOffset = new Vector3(0f, -0.02f, 0.22f);
 
+        [Header("音效（可选）")]
+        public AudioClip grabClip;
+        public AudioClip throwClip;
+        public AudioClip impactClip;
+        [Range(0f, 1f)] public float soundVolume = 0.25f;
+        public float minImpactSpeed = 1.5f;
+
         private Rigidbody rb;
         private Transform holdAnchor;
         private bool grabbed;
         private Vector3 lastAnchorPos;
         private Vector3 smoothVelocity;
+        private float lastImpactTime = -10f;
 
         public bool IsGrabbed { get { return grabbed; } }
 
@@ -49,6 +57,9 @@ namespace PCVRController
             rb.velocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
+
+            if (grabClip != null)
+                AudioSource.PlayClipAtPoint(grabClip, transform.position, soundVolume * 0.6f * GameAudioManager.SfxScale);
         }
 
         public void Release()
@@ -66,9 +77,23 @@ namespace PCVRController
                     Random.Range(-1f, 1f),
                     Random.Range(-1f, 1f),
                     Random.Range(-1f, 1f)) * spinOnThrow;
+
+                if (throwClip != null && throwVel.magnitude > 1f)
+                    AudioSource.PlayClipAtPoint(throwClip, transform.position, soundVolume * 0.8f * GameAudioManager.SfxScale);
             }
 
             holdAnchor = null;
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (grabbed || impactClip == null || collision == null) return;
+            if (Time.time - lastImpactTime < 0.12f) return;
+            if (collision.relativeVelocity.magnitude < minImpactSpeed) return;
+
+            lastImpactTime = Time.time;
+            float volume = soundVolume * Mathf.Clamp01(collision.relativeVelocity.magnitude / 8f) * GameAudioManager.SfxScale;
+            AudioSource.PlayClipAtPoint(impactClip, transform.position, volume);
         }
 
         private void FixedUpdate()

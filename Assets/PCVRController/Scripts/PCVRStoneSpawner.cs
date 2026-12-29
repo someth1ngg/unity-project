@@ -20,6 +20,12 @@ namespace PCVRController
         public float minStoneSize = 0.26f;
         public float maxStoneSize = 0.40f;
 
+        [Header("石头交互音效（可选）")]
+        public AudioClip grabClip;
+        public AudioClip throwClip;
+        public AudioClip impactClip;
+        [Range(0f, 1f)] public float soundVolume = 0.25f;
+
         private readonly List<GameObject> spawned = new List<GameObject>();
         private Material fallbackMaterial;
 
@@ -137,7 +143,7 @@ namespace PCVRController
             return go;
         }
 
-        private static void ConfigurePhysics(GameObject stone)
+        private void ConfigurePhysics(GameObject stone)
         {
             // 非凸 MeshCollider 不能配合动态 Rigidbody，统一转为凸包
             MeshCollider meshCol = stone.GetComponentInChildren<MeshCollider>();
@@ -152,8 +158,12 @@ namespace PCVRController
             rb.isKinematic = false;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
 
-            if (stone.GetComponent<PCVRGrabbable>() == null)
-                stone.AddComponent<PCVRGrabbable>();
+            PCVRGrabbable grabbable = stone.GetComponent<PCVRGrabbable>();
+            if (grabbable == null) grabbable = stone.AddComponent<PCVRGrabbable>();
+            grabbable.grabClip = grabClip;
+            grabbable.throwClip = throwClip;
+            grabbable.impactClip = impactClip;
+            grabbable.soundVolume = soundVolume;
         }
     }
 }

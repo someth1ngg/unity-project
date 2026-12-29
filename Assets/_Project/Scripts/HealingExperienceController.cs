@@ -16,6 +16,10 @@ public class HealingExperienceController : MonoBehaviour
     [TextArea(2, 4)]
     public string completionMessage = "五处安静都走过了。带着这份平静，慢慢离开吧。";
 
+    [Header("完成音效")]
+    public AudioClip completionClip;
+    [Range(0f, 1f)] public float completionVolume = 0.22f;
+
     readonly HashSet<string> visited = new HashSet<string>();
     readonly List<HealingPoint> points = new List<HealingPoint>();
     Transform beacon;
@@ -81,6 +85,8 @@ public class HealingExperienceController : MonoBehaviour
         if (!completed && visited.Count >= Mathf.Max(1, points.Count))
         {
             completed = true;
+            if (completionClip != null)
+                AudioSource.PlayClipAtPoint(completionClip, transform.position, completionVolume * GameAudioManager.SfxScale);
             if (HealingTextUI.Instance != null)
                 HealingTextUI.Instance.Show("complete", completionMessage);
             Debug.Log("[Healing] 五处疗愈点已全部走过，体验完成。");

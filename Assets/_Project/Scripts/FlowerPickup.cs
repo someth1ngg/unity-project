@@ -29,6 +29,9 @@ public class FlowerPickup : MonoBehaviour
 
     void Update()
     {
+        if (audioSource != null)
+            audioSource.volume = volume * GameAudioManager.SfxScale;
+
         if (picked || grabbable == null || !grabbable.IsGrabbed) return;
         picked = true;
 

@@ -277,6 +277,17 @@ namespace PCVRController
                 return;
             }
 
+            // 开场引导或暂停菜单（timeScale=0）时释放鼠标，避免锁定/移动与 UI 滑条冲突
+            if (Time.timeScale <= 0f)
+            {
+                if (Cursor.lockState == CursorLockMode.Locked)
+                {
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                }
+                return;
+            }
+
             HandleCursor();
 
             Keyboard kb = Keyboard.current;

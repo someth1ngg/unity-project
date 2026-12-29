@@ -50,9 +50,17 @@ public class HealingTextUI : MonoBehaviour
         routine = StartCoroutine(Play(key, content));
     }
 
+    void SetText(string value)
+    {
+        if (label == null) return;
+        label.text = value;
+        // 逐字显示时强制同步生成字形，避免动态字体补字延迟导致漏字/空白
+        label.ForceMeshUpdate(true, true);
+    }
+
     IEnumerator Play(string key, string content)
     {
-        label.text = "";
+        SetText("");
 
         // 1. 淡入（同时轻微上浮）
         float t = 0f;
@@ -70,7 +78,7 @@ public class HealingTextUI : MonoBehaviour
         // 2. 逐字显示
         for (int i = 1; i <= content.Length; i++)
         {
-            label.text = content.Substring(0, i);
+            SetText(content.Substring(0, i));
             yield return new WaitForSeconds(charInterval);
         }
 
@@ -87,7 +95,7 @@ public class HealingTextUI : MonoBehaviour
         }
 
         if (group != null) group.alpha = 0f;
-        label.text = "";
+        SetText("");
         if (currentKey == key) currentKey = null;
         routine = null;
     }

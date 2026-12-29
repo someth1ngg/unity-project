@@ -8,6 +8,9 @@ public class WaterRippleTrigger : MonoBehaviour
 {
     public AudioClip splashClip;
     [Range(0f, 1f)] public float volume = 0.5f;
+    [Tooltip("石头落水瞬间的撞击声（可选）")]
+    public AudioClip impactClip;
+    [Range(0f, 1f)] public float impactVolume = 0.25f;
     public float minImpactSpeed = 1.2f;
     public float rippleDuration = 0.9f;
     public float maxRippleSize = 1.6f;
@@ -21,9 +24,12 @@ public class WaterRippleTrigger : MonoBehaviour
         pos.y = transform.position.y + 0.05f;
         SpawnRipple(pos);
 
+        if (impactClip != null)
+            AudioSource.PlayClipAtPoint(impactClip, pos, impactVolume * GameAudioManager.SfxScale);
+
         if (splashClip != null)
         {
-            AudioSource.PlayClipAtPoint(splashClip, pos, volume);
+            AudioSource.PlayClipAtPoint(splashClip, pos, volume * GameAudioManager.SfxScale);
         }
     }
 

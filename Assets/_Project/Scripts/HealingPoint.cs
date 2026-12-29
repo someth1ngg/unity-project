@@ -20,6 +20,9 @@ public class HealingPoint : MonoBehaviour
     [Header("音效")]
     public AudioSource source;
     [Range(0f, 1f)] public float volume = 0.6f;
+    [Tooltip("进入疗愈点时的轻柔提示音（可选）")]
+    public AudioClip enterChime;
+    [Range(0f, 1f)] public float enterChimeVolume = 0.16f;
 
     [Header("触发")]
     [Tooltip("水平触发半径（米），建议 3.5 ~ 4.5")]
@@ -93,11 +96,14 @@ public class HealingPoint : MonoBehaviour
 
         used = true;
 
+        if (enterChime != null)
+            AudioSource.PlayClipAtPoint(enterChime, transform.position, enterChimeVolume * GameAudioManager.SfxScale);
+
         OnPointTriggered?.Invoke(pointId);
 
         if (source != null && source.clip != null)
         {
-            source.volume = volume;
+            source.volume = volume * GameAudioManager.AmbientScale;
             source.Play();
         }
         else if (debugLog)
